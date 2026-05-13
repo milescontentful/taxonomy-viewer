@@ -71,8 +71,17 @@ function sdkEntryToCDA(sdk: EditorAppSDK): AnyEntry {
 // ── Slide entry editor ───────────────────────────────────────────────────────
 
 const SlideEntryEditor = ({ sdk }: { sdk: EditorAppSDK }) => {
-  const [locale, setLocale] = useState('en-US');
+  const [locale, setLocale] = useState(sdk.locales.default ?? 'en-US');
   const [entrySnapshot, setEntrySnapshot] = useState<AnyEntry>(() => sdkEntryToCDA(sdk));
+
+  // Sync locale with the Live Preview toolbar locale switcher (and native editor locale switch).
+  // sdk.editor.onLocaleSettingsChanged fires whenever the editor locale changes.
+  useEffect(() => {
+    return sdk.editor.onLocaleSettingsChanged((settings) => {
+      const focused = (settings as { focused?: string }).focused;
+      if (focused) setLocale(focused);
+    });
+  }, [sdk]);
 
   // Re-snapshot whenever any field changes — the snapshot drives the preview directly
   useEffect(() => {
@@ -213,10 +222,18 @@ const LiveSlideItem = ({
 // ── Slide deck entry editor ──────────────────────────────────────────────────
 
 const SlideDeckEntryEditor = ({ sdk }: { sdk: EditorAppSDK }) => {
-  const [locale, setLocale] = useState('en-US');
+  const [locale, setLocale] = useState(sdk.locales.default ?? 'en-US');
   const [resolvedSlides, setResolvedSlides] = useState<AnyEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [deckSnapshot, setDeckSnapshot] = useState<AnyEntry>(() => sdkEntryToCDA(sdk));
+
+  // Sync locale with the Live Preview toolbar locale switcher.
+  useEffect(() => {
+    return sdk.editor.onLocaleSettingsChanged((settings) => {
+      const focused = (settings as { focused?: string }).focused;
+      if (focused) setLocale(focused);
+    });
+  }, [sdk]);
 
   const fetchSlides = useCallback(async (showSpinner = false) => {
     const slidesField = sdk.entry.fields['slides'];
