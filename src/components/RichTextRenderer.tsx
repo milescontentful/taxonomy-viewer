@@ -1,9 +1,10 @@
 import { css } from 'emotion';
-import { Text } from '@contentful/f36-components';
 
 interface RichTextRendererProps {
   document: unknown;
   accentColor?: string;
+  textColor?: string;
+  secondaryColor?: string;
 }
 
 interface RichTextNode {
@@ -14,62 +15,189 @@ interface RichTextNode {
   data?: Record<string, unknown>;
 }
 
-const renderNode = (node: RichTextNode, accentColor: string, key: string): React.ReactNode => {
-  const children = node.content?.map((child, i) => renderNode(child, accentColor, `${key}-${i}`));
+interface RenderCtx {
+  accentColor: string;
+  textColor: string;
+  secondaryColor: string;
+}
+
+const renderNode = (node: RichTextNode, ctx: RenderCtx, key: string): React.ReactNode => {
+  const children = node.content?.map((child, i) => renderNode(child, ctx, `${key}-${i}`));
+  const { accentColor, textColor, secondaryColor } = ctx;
 
   switch (node.nodeType) {
     case 'document':
-      return <div key={key}>{children}</div>;
+      return (
+        <div
+          key={key}
+          className={css({
+            color: textColor,
+            fontSize: 'clamp(11px, 1.3vw, 14px)',
+            lineHeight: 1.55,
+            '& > * + *': { marginTop: '4px' },
+          })}
+        >
+          {children}
+        </div>
+      );
 
     case 'paragraph':
       return (
-        <p key={key} className={css({ margin: '0 0 8px 0', fontSize: '14px', lineHeight: 1.6 })}>
+        <p key={key} className={css({ margin: '0 0 6px 0', color: textColor })}>
           {children}
         </p>
       );
 
     case 'heading-1':
-      return <h1 key={key} className={css({ fontSize: '20px', fontWeight: 700, margin: '0 0 8px 0', color: accentColor })}>{children}</h1>;
+      return (
+        <h1
+          key={key}
+          className={css({
+            fontSize: 'clamp(14px, 1.8vw, 20px)',
+            fontWeight: 800,
+            margin: '8px 0 4px',
+            color: accentColor,
+            letterSpacing: '-0.01em',
+          })}
+        >
+          {children}
+        </h1>
+      );
 
     case 'heading-2':
-      return <h2 key={key} className={css({ fontSize: '17px', fontWeight: 700, margin: '0 0 6px 0' })}>{children}</h2>;
+      return (
+        <h2
+          key={key}
+          className={css({
+            fontSize: 'clamp(12px, 1.5vw, 16px)',
+            fontWeight: 700,
+            margin: '8px 0 4px',
+            color: textColor,
+            letterSpacing: '-0.005em',
+          })}
+        >
+          {children}
+        </h2>
+      );
 
     case 'heading-3':
-      return <h3 key={key} className={css({ fontSize: '15px', fontWeight: 600, margin: '0 0 6px 0' })}>{children}</h3>;
+      return (
+        <h3
+          key={key}
+          className={css({
+            fontSize: 'clamp(11px, 1.3vw, 14px)',
+            fontWeight: 600,
+            margin: '6px 0 3px',
+            color: accentColor,
+          })}
+        >
+          {children}
+        </h3>
+      );
 
     case 'unordered-list':
-      return <ul key={key} className={css({ margin: '0 0 8px 0', paddingLeft: '20px' })}>{children}</ul>;
+      return (
+        <ul
+          key={key}
+          className={css({
+            margin: '4px 0',
+            paddingLeft: '18px',
+            color: textColor,
+            '& li': { marginBottom: '3px' },
+            // Custom bullet color matching accent
+            '& li::marker': { color: accentColor },
+          })}
+        >
+          {children}
+        </ul>
+      );
 
     case 'ordered-list':
-      return <ol key={key} className={css({ margin: '0 0 8px 0', paddingLeft: '20px' })}>{children}</ol>;
+      return (
+        <ol
+          key={key}
+          className={css({
+            margin: '4px 0',
+            paddingLeft: '18px',
+            color: textColor,
+            '& li': { marginBottom: '3px' },
+            '& li::marker': { color: accentColor },
+          })}
+        >
+          {children}
+        </ol>
+      );
 
     case 'list-item':
-      return <li key={key} className={css({ marginBottom: '4px', fontSize: '14px' })}>{children}</li>;
+      return (
+        <li key={key} className={css({ fontSize: 'clamp(10px, 1.2vw, 13px)', color: textColor })}>
+          {children}
+        </li>
+      );
 
     case 'blockquote':
       return (
-        <blockquote key={key} className={css({ borderLeft: `3px solid ${accentColor}`, paddingLeft: '12px', margin: '0 0 8px 0', color: '#555', fontStyle: 'italic' })}>
+        <blockquote
+          key={key}
+          className={css({
+            borderLeft: `3px solid ${accentColor}`,
+            paddingLeft: '12px',
+            margin: '6px 0',
+            color: secondaryColor,
+            fontStyle: 'italic',
+            fontSize: 'clamp(10px, 1.2vw, 13px)',
+          })}
+        >
           {children}
         </blockquote>
       );
 
     case 'hr':
-      return <hr key={key} className={css({ border: 'none', borderTop: `1px solid ${accentColor}33`, margin: '12px 0' })} />;
+      return (
+        <hr
+          key={key}
+          className={css({
+            border: 'none',
+            borderTop: `1px solid ${textColor === '#ffffff' ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.12)'}`,
+            margin: '10px 0',
+          })}
+        />
+      );
 
     case 'text': {
       let content: React.ReactNode = node.value ?? '';
       const marks = node.marks ?? [];
-      if (marks.some((m) => m.type === 'bold')) content = <strong>{content}</strong>;
+      if (marks.some((m) => m.type === 'bold'))
+        content = <strong className={css({ color: textColor })}>{content}</strong>;
       if (marks.some((m) => m.type === 'italic')) content = <em>{content}</em>;
       if (marks.some((m) => m.type === 'underline')) content = <u>{content}</u>;
       if (marks.some((m) => m.type === 'code'))
-        content = <code className={css({ backgroundColor: '#f4f4f4', padding: '1px 4px', borderRadius: '3px', fontSize: '12px' })}>{content}</code>;
+        content = (
+          <code
+            className={css({
+              backgroundColor: textColor === '#ffffff' ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.08)',
+              color: textColor,
+              padding: '1px 4px',
+              borderRadius: '3px',
+              fontSize: '0.9em',
+              fontFamily: 'monospace',
+            })}
+          >
+            {content}
+          </code>
+        );
       return <span key={key}>{content}</span>;
     }
 
     case 'hyperlink':
       return (
-        <a key={key} href={String(node.data?.['uri'] ?? '#')} className={css({ color: accentColor })} target="_blank" rel="noopener noreferrer">
+        <a
+          key={key}
+          href={String(node.data?.['uri'] ?? '#')}
+          className={css({ color: accentColor, textDecoration: 'underline' })}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           {children}
         </a>
       );
@@ -79,7 +207,13 @@ const renderNode = (node: RichTextNode, accentColor: string, key: string): React
   }
 };
 
-export const RichTextRenderer = ({ document, accentColor = '#0082FB' }: RichTextRendererProps) => {
-  if (!document) return <Text fontColor="gray400">No content</Text>;
-  return <>{renderNode(document as RichTextNode, accentColor, 'root')}</>;
+export const RichTextRenderer = ({
+  document,
+  accentColor = '#0082FB',
+  textColor = '#1a1a2e',
+  secondaryColor = 'rgba(26,26,46,0.60)',
+}: RichTextRendererProps) => {
+  if (!document) return null;
+  const ctx: RenderCtx = { accentColor, textColor, secondaryColor };
+  return <>{renderNode(document as RichTextNode, ctx, 'root')}</>;
 };

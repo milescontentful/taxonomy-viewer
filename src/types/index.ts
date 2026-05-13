@@ -23,7 +23,49 @@ export const DEFAULT_DESIGN_TOKENS: DesignTokens = {
   logoPosition: 'bottom-right',
 };
 
+export type DeckTheme = 'dark' | 'light' | 'brand-blue' | 'instagram' | 'vivid-green';
+
+/** Maps the deck-level Theme dropdown to a full DesignTokens preset. */
+export const DECK_THEME_PRESETS: Record<DeckTheme, DesignTokens> = {
+  dark: {
+    backgroundColor: '#1a1a2e',
+    accentColor: '#0082FB',
+    layout: 'one-column',
+    fontFamily: 'sans-serif',
+    logoPosition: 'bottom-right',
+  },
+  light: {
+    backgroundColor: '#ffffff',
+    accentColor: '#0082FB',
+    layout: 'one-column',
+    fontFamily: 'sans-serif',
+    logoPosition: 'bottom-right',
+  },
+  'brand-blue': {
+    backgroundColor: '#0082FB',
+    accentColor: '#ffffff',
+    layout: 'one-column',
+    fontFamily: 'sans-serif',
+    logoPosition: 'bottom-right',
+  },
+  instagram: {
+    backgroundColor: '#833AB4',
+    accentColor: '#ffffff',
+    layout: 'one-column',
+    fontFamily: 'sans-serif',
+    logoPosition: 'bottom-right',
+  },
+  'vivid-green': {
+    backgroundColor: '#1a1a2e',
+    accentColor: '#00c853',
+    layout: 'one-column',
+    fontFamily: 'sans-serif',
+    logoPosition: 'bottom-right',
+  },
+};
+
 export interface SlideFields {
+  entryId?: string;
   title: string;
   subtitle?: string;
   slideType: SlideType;
@@ -37,10 +79,12 @@ export interface SlideDeckFields {
   title: string;
   description?: string;
   coverImageUrl?: string;
+  theme?: DeckTheme;
   slides: SlideFields[];
 }
 
 export interface AppInstallationParameters {
   deliveryToken?: string;
   previewToken?: string;
+  openAiApiKey?: string;
 }

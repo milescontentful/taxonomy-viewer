@@ -77,6 +77,20 @@ const ConfigScreen = () => {
         </FormControl>
       </Form>
 
+        <FormControl>
+          <FormControl.Label>OpenAI API Key</FormControl.Label>
+          <TextInput
+            value={parameters.openAiApiKey ?? ''}
+            onChange={(e) => setParameters((p) => ({ ...p, openAiApiKey: e.target.value }))}
+            placeholder="sk-..."
+            type="password"
+          />
+          <FormControl.HelpText>
+            Powers the "Suggest Taxonomy" AI action in the Sidebar. Uses GPT-4o to analyze slide
+            content and recommend concept tags from the Meta taxonomy.
+          </FormControl.HelpText>
+        </FormControl>
+
       <Note variant="primary" className={css({ marginTop: '24px' })}>
         Taxonomy is managed in the{' '}
         <strong>Taxonomy manager</strong> at the organization level — no configuration needed here.

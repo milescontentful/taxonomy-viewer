@@ -14,6 +14,8 @@ export default defineConfig({
   },
   server: {
     host: 'localhost',
-    port: 3000,
+    port: 3012,
+    // Allow SPA routing so /preview/* routes don't 404 on browser refresh
+    historyApiFallback: true,
   },
 });
