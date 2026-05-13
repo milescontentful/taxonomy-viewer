@@ -72,10 +72,10 @@ const LiveSlidePreview = ({
   useEffect(() => {
     if (!spaceId || !previewToken) return;
     const client = createPreviewClient(spaceId, previewToken, envId);
-    // locale:'*' returns every locale's fields in one request so switching
-    // the URL locale doesn't require a second network call.
+    // withAllLocales (set on the client) returns every locale's fields so
+    // switching the URL locale doesn't require a second network call.
     client
-      .getEntry(entryId, { locale: '*' })
+      .getEntry(entryId)
       .then((e) => setRawEntry(normalizeCDAEntry(e as unknown as AnyEntry)))
       .catch((e) => setError(e.message ?? 'Failed to load entry'));
   }, [entryId, previewToken, spaceId, envId]);
@@ -116,9 +116,9 @@ const LiveDeckPreview = ({
     if (!spaceId || !previewToken) return;
     const client = createPreviewClient(spaceId, previewToken, envId);
 
-    // locale:'*' ensures all locale fields are fetched in a single request.
+    // withAllLocales (set on the client) ensures all locale fields are fetched.
     client
-      .getEntry(entryId, { include: 2, locale: '*' })
+      .getEntry(entryId, { include: 2 })
       .then((deckEntry) => {
         const deck = deckEntry as unknown as AnyEntry;
         setRawDeck(deck);
@@ -140,7 +140,7 @@ const LiveDeckPreview = ({
             (s: AnyEntry) => s?.sys?.id
           );
           Promise.all(
-            ids.map((l) => client.getEntry(l.sys.id, { locale: '*' }).catch(() => null))
+            ids.map((l) => client.getEntry(l.sys.id).catch(() => null))
           ).then((results) => {
             setRawSlides(results.filter(Boolean) as AnyEntry[]);
           });
@@ -238,7 +238,7 @@ export const SlidePreviewPage = () => {
     );
 
   return (
-    <ContentfulLivePreviewProvider locale={locale} enableInspectorMode enableLiveUpdates>
+    <ContentfulLivePreviewProvider locale={locale} enableInspectorMode={false} enableLiveUpdates>
       {/* Clean white page — Contentful's Live Preview toolbar sits above this */}
       <div
         className={css({
@@ -280,7 +280,7 @@ export const DeckPreviewPage = () => {
     );
 
   return (
-    <ContentfulLivePreviewProvider locale={locale} enableInspectorMode enableLiveUpdates>
+    <ContentfulLivePreviewProvider locale={locale} enableInspectorMode={false} enableLiveUpdates>
       <div
         className={css({
           minHeight: '100vh',
