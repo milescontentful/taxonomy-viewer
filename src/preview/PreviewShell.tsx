@@ -26,15 +26,27 @@ const ENV_ID_DEFAULT = (import.meta.env.VITE_CONTENTFUL_ENVIRONMENT_ID as string
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyEntry = Record<string, any>;
 
+/**
+ * Returns true when a field value is already in locale-keyed format
+ * (e.g. { 'en-US': '...', 'de-DE': '...' }).
+ * Locale codes match patterns like 'en-US', 'de-DE', 'es-419', 'zh'.
+ */
+function isLocaleKeyedField(value: unknown): boolean {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const keys = Object.keys(value as Record<string, unknown>);
+  return keys.length > 0 && keys.every((k) => /^[a-z]{2,3}(-[A-Za-z0-9]{2,4})*$/.test(k));
+}
+
+/**
+ * Ensures every field on the entry is in locale-keyed format.
+ * CPA returns flat fields (one locale) unless called with locale:'*'.
+ * We now always call with locale:'*', so this is mostly a safety net.
+ */
 function normalizeCDAEntry(entry: AnyEntry): AnyEntry {
   if (!entry?.fields) return entry;
   const normalized: AnyEntry = {};
   for (const [fieldId, value] of Object.entries(entry.fields)) {
-    if (value && typeof value === 'object' && 'en-US' in (value as object)) {
-      normalized[fieldId] = value;
-    } else {
-      normalized[fieldId] = { 'en-US': value };
-    }
+    normalized[fieldId] = isLocaleKeyedField(value) ? value : { 'en-US': value };
   }
   return { ...entry, fields: normalized };
 }
@@ -60,13 +72,16 @@ const LiveSlidePreview = ({
   useEffect(() => {
     if (!spaceId || !previewToken) return;
     const client = createPreviewClient(spaceId, previewToken, envId);
+    // locale:'*' returns every locale's fields in one request so switching
+    // the URL locale doesn't require a second network call.
     client
-      .getEntry(entryId)
+      .getEntry(entryId, { locale: '*' })
       .then((e) => setRawEntry(normalizeCDAEntry(e as unknown as AnyEntry)))
       .catch((e) => setError(e.message ?? 'Failed to load entry'));
   }, [entryId, previewToken, spaceId, envId]);
 
-  const liveEntry = useContentfulLiveUpdates(rawEntry);
+  // Pass locale so live-update subscriptions target the active locale.
+  const liveEntry = useContentfulLiveUpdates(rawEntry, { locale });
   const slideFields: SlideFields = useSlideFields(
     liveEntry ? normalizeCDAEntry(liveEntry) : {},
     locale
@@ -101,12 +116,14 @@ const LiveDeckPreview = ({
     if (!spaceId || !previewToken) return;
     const client = createPreviewClient(spaceId, previewToken, envId);
 
+    // locale:'*' ensures all locale fields are fetched in a single request.
     client
-      .getEntry(entryId, { include: 2 })
+      .getEntry(entryId, { include: 2, locale: '*' })
       .then((deckEntry) => {
         const deck = deckEntry as unknown as AnyEntry;
         setRawDeck(deck);
 
+        // `slides` is a reference field — it may or may not be localized.
         const slideLinks: AnyEntry[] =
           deck.fields?.slides?.['en-US'] ??
           deck.fields?.slides ??
@@ -123,7 +140,7 @@ const LiveDeckPreview = ({
             (s: AnyEntry) => s?.sys?.id
           );
           Promise.all(
-            ids.map((l) => client.getEntry(l.sys.id).catch(() => null))
+            ids.map((l) => client.getEntry(l.sys.id, { locale: '*' }).catch(() => null))
           ).then((results) => {
             setRawSlides(results.filter(Boolean) as AnyEntry[]);
           });
@@ -132,7 +149,8 @@ const LiveDeckPreview = ({
       .catch((e) => setError(e.message ?? 'Failed to load deck'));
   }, [entryId, previewToken, spaceId, envId]);
 
-  const liveDeck = useContentfulLiveUpdates(rawDeck);
+  // Pass locale so live-update subscriptions target the active locale.
+  const liveDeck = useContentfulLiveUpdates(rawDeck, { locale });
 
   const normalizedSlides = rawSlides.map((s) => normalizeCDAEntry(s));
   const normalizedDeck = liveDeck ? normalizeCDAEntry(liveDeck) : null;
