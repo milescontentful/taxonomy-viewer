@@ -3,14 +3,8 @@ import { DialogAppSDK } from '@contentful/app-sdk';
 import { useSDK } from '@contentful/react-apps-toolkit';
 
 const Dialog = () => {
-  const sdk = useSDK<DialogAppSDK>();
-  /*
-     To use the cma, access it as follows.
-     If it is not needed, you can remove the next line.
-  */
-  // const cma = sdk.cma;
-
-  return <Paragraph>Hello Dialog Component (AppId: {sdk.ids.app})</Paragraph>;
+  useSDK<DialogAppSDK>();
+  return <Paragraph>Dialog location is not used by Taxonomy Map Viewer.</Paragraph>;
 };
 
 export default Dialog;

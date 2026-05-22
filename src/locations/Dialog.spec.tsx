@@ -1,17 +1,14 @@
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
 import Dialog from './Dialog';
-import { render } from '@testing-library/react';
-import { mockCma, mockSdk } from '../../test/mocks';
-import { vi } from 'vitest';
 
 vi.mock('@contentful/react-apps-toolkit', () => ({
-  useSDK: () => mockSdk,
-  useCMA: () => mockCma,
+  useSDK: () => ({}),
 }));
 
-describe('Dialog component', () => {
-  it('Component text exists', () => {
-    const { getByText } = render(<Dialog />);
-
-    expect(getByText('Hello Dialog Component (AppId: test-app)')).toBeInTheDocument();
+describe('Dialog', () => {
+  it('renders without crashing', () => {
+    render(<Dialog />);
+    expect(screen.getByText(/not used/i)).toBeTruthy();
   });
 });

@@ -6,12 +6,21 @@ import {
   FormControl,
   TextInput,
   Paragraph,
-  Flex,
   Note,
+  Flex,
+  Box,
 } from '@contentful/f36-components';
 import { css } from 'emotion';
 import { useSDK } from '@contentful/react-apps-toolkit';
 import type { AppInstallationParameters } from '../types';
+
+const styles = {
+  body: css({
+    maxWidth: '680px',
+    margin: '0 auto',
+    padding: '40px 20px',
+  }),
+};
 
 const ConfigScreen = () => {
   const [parameters, setParameters] = useState<AppInstallationParameters>({});
@@ -40,17 +49,15 @@ const ConfigScreen = () => {
   }, [sdk]);
 
   return (
-    <Flex flexDirection="column" className={css({ margin: '80px auto', maxWidth: '720px' })}>
-      <Heading as="h1" marginBottom="spacingXs">
-        Meta Slide Library
-      </Heading>
-      <Paragraph fontColor="gray600" marginBottom="spacingL">
-        Configure the slide library app. Delivery and preview tokens enable the Page location to
-        browse and filter slide decks. If left empty, the app will use the SDK CMA client instead.
+    <Box className={styles.body}>
+      <Heading marginBottom="spacingM">Taxonomy Map Viewer — Configuration</Heading>
+      <Paragraph marginBottom="spacingL">
+        The Taxonomy Map Viewer displays an interactive force-directed graph of your
+        organization's concept schemes, concepts, and tagged entries.
       </Paragraph>
 
       <Form>
-        <FormControl>
+        <FormControl isRequired>
           <FormControl.Label>Content Delivery API Token</FormControl.Label>
           <TextInput
             value={parameters.deliveryToken ?? ''}
@@ -59,45 +66,27 @@ const ConfigScreen = () => {
             type="password"
           />
           <FormControl.HelpText>
-            Used to fetch published slide decks in the Page location.
-          </FormControl.HelpText>
-        </FormControl>
-
-        <FormControl>
-          <FormControl.Label>Content Preview API Token</FormControl.Label>
-          <TextInput
-            value={parameters.previewToken ?? ''}
-            onChange={(e) => setParameters((p) => ({ ...p, previewToken: e.target.value }))}
-            placeholder="Paste your CPA preview token"
-            type="password"
-          />
-          <FormControl.HelpText>
-            Used to fetch draft/unpublished content in the Entry Editor preview.
+            Used to fetch concept schemes and concepts from your space. Create or copy a token
+            from{' '}
+            <a
+              href="https://app.contentful.com"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Settings → API keys
+            </a>{' '}
+            in your Contentful space.
           </FormControl.HelpText>
         </FormControl>
       </Form>
 
-        <FormControl>
-          <FormControl.Label>OpenAI API Key</FormControl.Label>
-          <TextInput
-            value={parameters.openAiApiKey ?? ''}
-            onChange={(e) => setParameters((p) => ({ ...p, openAiApiKey: e.target.value }))}
-            placeholder="sk-..."
-            type="password"
-          />
-          <FormControl.HelpText>
-            Powers the "Suggest Taxonomy" AI action in the Sidebar. Uses GPT-4o to analyze slide
-            content and recommend concept tags from the Meta taxonomy.
-          </FormControl.HelpText>
-        </FormControl>
-
-      <Note variant="primary" className={css({ marginTop: '24px' })}>
-        Taxonomy is managed in the{' '}
-        <strong>Taxonomy manager</strong> at the organization level — no configuration needed here.
-        Concept Schemes are imported via CLI from{' '}
-        <code>taxonomy/meta-taxonomy.json</code>.
-      </Note>
-    </Flex>
+      <Flex marginTop="spacingL">
+        <Note variant="neutral">
+          Taxonomy (concept schemes and concepts) is managed at the organization level in
+          Contentful. This app reads that taxonomy and maps it to entries in your space.
+        </Note>
+      </Flex>
+    </Box>
   );
 };
 

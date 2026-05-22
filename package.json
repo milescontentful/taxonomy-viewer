@@ -1,19 +1,18 @@
 {
-  "name": "slide-library",
+  "name": "taxonomy-viewer",
   "version": "0.1.0",
   "private": true,
   "dependencies": {
     "@contentful/app-sdk": "^4.29.1",
     "@contentful/f36-components": "4.81.1",
     "@contentful/f36-tokens": "4.2.0",
-    "@contentful/live-preview": "^4.10.4",
     "@contentful/react-apps-toolkit": "1.2.16",
     "contentful": "^11.12.2",
     "contentful-management": "10.46.4",
     "emotion": "10.0.27",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "react-router-dom": "^7.15.0"
+    "react-force-graph-2d": "^1.29.1"
   },
   "scripts": {
     "start": "vite",

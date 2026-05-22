@@ -1,17 +1,14 @@
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
 import Field from './Field';
-import { render } from '@testing-library/react';
-import { mockCma, mockSdk } from '../../test/mocks';
-import { vi } from 'vitest';
 
 vi.mock('@contentful/react-apps-toolkit', () => ({
-  useSDK: () => mockSdk,
-  useCMA: () => mockCma,
+  useSDK: () => ({}),
 }));
 
-describe('Field component', () => {
-  it('Component text exists', () => {
-    const { getByText } = render(<Field />);
-
-    expect(getByText('Hello Entry Field Component (AppId: test-app)')).toBeInTheDocument();
+describe('Field', () => {
+  it('renders without crashing', () => {
+    render(<Field />);
+    expect(screen.getByText(/not used/i)).toBeTruthy();
   });
 });

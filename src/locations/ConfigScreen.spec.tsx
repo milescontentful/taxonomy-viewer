@@ -1,22 +1,26 @@
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
 import ConfigScreen from './ConfigScreen';
-import { render } from '@testing-library/react';
-import { mockCma, mockSdk } from '../../test/mocks';
-import { vi } from 'vitest';
 
 vi.mock('@contentful/react-apps-toolkit', () => ({
-  useSDK: () => mockSdk,
-  useCMA: () => mockCma,
+  useSDK: () => ({
+    app: {
+      onConfigure: vi.fn(),
+      getParameters: vi.fn().mockResolvedValue({}),
+      setReady: vi.fn(),
+      getCurrentState: vi.fn().mockResolvedValue(null),
+    },
+  }),
 }));
 
-describe('Config Screen component', () => {
-  it('Component text exists', async () => {
-    const { getByText } = render(<ConfigScreen />);
+describe('ConfigScreen', () => {
+  it('renders the config heading', () => {
+    render(<ConfigScreen />);
+    expect(screen.getByText(/Taxonomy Map Viewer/i)).toBeTruthy();
+  });
 
-    // simulate the user clicking the install button
-    await mockSdk.app.onConfigure.mock.calls[0][0]();
-
-    expect(
-      getByText('Welcome to your contentful app. This is your config page.')
-    ).toBeInTheDocument();
+  it('renders the CDA token field', () => {
+    render(<ConfigScreen />);
+    expect(screen.getByText(/Content Delivery API Token/i)).toBeTruthy();
   });
 });

@@ -3,16 +3,8 @@ import { FieldAppSDK } from '@contentful/app-sdk';
 import { useSDK } from '@contentful/react-apps-toolkit';
 
 const Field = () => {
-  const sdk = useSDK<FieldAppSDK>();
-  /*
-     To use the cma, access it as follows.
-     If it is not needed, you can remove the next line.
-  */
-  // const cma = sdk.cma;
-  // If you only want to extend Contentful's default editing experience
-  // reuse Contentful's editor components
-  // -> https://www.contentful.com/developers/docs/extensibility/field-editors/
-  return <Paragraph>Hello Entry Field Component (AppId: {sdk.ids.app})</Paragraph>;
+  useSDK<FieldAppSDK>();
+  return <Paragraph>Field location is not used by Taxonomy Map Viewer.</Paragraph>;
 };
 
 export default Field;

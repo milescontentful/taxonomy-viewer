@@ -1,17 +1,21 @@
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
 import Home from './Home';
-import { render } from '@testing-library/react';
-import { mockCma, mockSdk } from '../../test/mocks';
-import { vi } from 'vitest';
 
 vi.mock('@contentful/react-apps-toolkit', () => ({
-  useSDK: () => mockSdk,
-  useCMA: () => mockCma,
+  useSDK: () => ({
+    navigator: { openCurrentAppPage: vi.fn() },
+  }),
 }));
 
-describe('Home component', () => {
-  it('Component text exists', () => {
-    const { getByText } = render(<Home />);
+describe('Home', () => {
+  it('renders the app name', () => {
+    render(<Home />);
+    expect(screen.getByText(/Taxonomy Map Viewer/i)).toBeTruthy();
+  });
 
-    expect(getByText('Hello Home Component (AppId: test-app)')).toBeInTheDocument();
+  it('renders a button to open the taxonomy map', () => {
+    render(<Home />);
+    expect(screen.getByText(/Open Taxonomy Map/i)).toBeTruthy();
   });
 });

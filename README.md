@@ -1,99 +1,78 @@
 # Contentful Taxonomy Map Viewer
 
-An interactive force-directed graph visualization of your Contentful organization's taxonomy, showing concept schemes, concepts, and tagged entries with their relationships.
-
-![Taxonomy Map Viewer](https://via.placeholder.com/800x400.png?text=Taxonomy+Map+Viewer)
+An interactive force-directed graph visualization of your Contentful organization's taxonomy —
+concept schemes, concepts, and entries tagged with them — all within a Contentful App.
 
 ## Features
 
-- **Interactive Graph Visualization**: Force-directed layout showing schemes, concepts, and entries
-- **Space-Scoped Filtering**: Filter to show only taxonomy relevant to the current space
-- **Legend Hover Highlighting**: Hover over schemes in the legend to highlight them in the graph
-- **Detail Panel**: View metadata for any node (scheme, concept, or entry)
-- **Search & Filter**: Filter by node type and search by name
-- **Zoom Controls**: Pan, zoom, and auto-fit the graph
+- **Interactive Graph**: Force-directed layout showing schemes, concepts, and tagged entries
+- **Space Scoping**: Toggle between full organization view and entries from the current space only
+- **Legend Highlighting**: Click a scheme in the legend to isolate it in the graph
+- **Detail Panel**: Click any node to see its metadata
+- **Search & Filter**: Filter nodes by type or search by name
+- **Zoom Controls**: Pan, zoom in/out, and auto-fit the graph
 
 ## Installation
 
-### Option 1: Install via Deep Link (Recommended)
+This app is self-hosted — each organization installs their own copy. There are two ways to do
+this.
 
-Install this app in your Contentful organization:
+### Option A: Upload via Contentful App Scripts (recommended)
 
-**[📦 Install Taxonomy Map Viewer](https://app.contentful.com/deeplink?link=apps&id=4Qgv2IMkEsykyQEf9fF01k)**
+1. **Clone and install dependencies**
 
-### Option 2: Host Your Own
-
-1. **Clone this repository**
    ```bash
    git clone https://github.com/milescontentful/taxonomy-viewer.git
    cd taxonomy-viewer
-   ```
-
-2. **Install dependencies**
-   ```bash
    npm install
-   # or
-   pnpm install
    ```
 
-3. **Build the app**
+2. **Create an app definition in your organization**
+
+   ```bash
+   npm run create-app-definition
+   ```
+
+   Follow the prompts. When asked for locations, select at minimum:
+   - `App configuration screen`
+   - `Page`
+   - `Entry sidebar` (optional — shows tagged concepts per entry)
+   - `Home` (optional)
+
+3. **Build and upload the bundle**
+
    ```bash
    npm run build
-   ```
-
-4. **Upload to Contentful**
-   
-   You'll need a Contentful app definition. Create one at:
-   https://app.contentful.com/account/organizations/YOUR_ORG_ID/apps/definitions
-   
-   Then upload:
-   ```bash
    npm run upload
    ```
 
-### Option 3: Self-Host on Your Own Infrastructure
+4. **Install the app into a space**
 
-After building, the `build/` folder contains:
-- `index.html` - Entry point
-- `assets/index-[hash].js` - Compiled bundle
+   In your Contentful web app, go to **Apps → Manage apps** and install the app you just
+   created into the desired space.
 
-You can host these files on:
+5. **Configure the app**
 
-#### Netlify
-1. Drag and drop the `build/` folder to [Netlify Drop](https://app.netlify.com/drop)
-2. Update your Contentful app definition with the Netlify URL
+   In the App Configuration screen, paste a **Content Delivery API token** for the space.
+   Create one at **Settings → API keys** in your Contentful space.
 
-#### Vercel
-```bash
-cd build
-vercel
-```
+### Option B: Self-host on your own infrastructure
 
-#### Cloudflare Pages
-```bash
-npx wrangler pages deploy build
-```
+After running `npm run build`, the `build/` folder contains the compiled bundle. Host it on any
+static file host (Netlify, Vercel, Cloudflare Pages, S3, etc.) and point your Contentful app
+definition to that URL instead of uploading via app scripts.
 
-#### GitHub Pages
-```bash
-# In your app definition settings, set the hosting URL to:
-# https://[username].github.io/taxonomy-viewer
-```
-
-## Configuration
-
-### Required: Content Delivery API Token
-
-The app needs a Content Delivery API (CDA) token to fetch taxonomy data:
-
-1. Go to **Settings → API keys** in your Contentful space
-2. Create or copy a **Content Delivery API** token
-3. In the app's Config screen, paste the token in the **"Content Delivery API Token"** field
+1. Build: `npm run build`
+2. Deploy the `build/` folder to your host
+3. Create an app definition at
+   `https://app.contentful.com/account/organizations/YOUR_ORG_ID/apps/definitions`
+   and set the **App URL** to your hosted URL.
+4. Install and configure as in steps 4–5 above.
 
 ## Development
 
 ```bash
-# Start dev server
+# Start local dev server
 npm start
 
 # Run tests
@@ -103,41 +82,51 @@ npm test
 npm run build
 ```
 
+## Configuration
+
+The only required configuration is a **Content Delivery API (CDA) token** for your space.
+
+| Field | Purpose |
+|-------|---------|
+| Content Delivery API Token | Fetches published concept schemes, concepts, and tagged entries |
+
+Taxonomy (concept schemes and concepts) lives at the organization level in Contentful and is
+read via the CMA included with the App SDK. The CDA token is used to fetch space-level entries
+and their taxonomy metadata.
+
 ## How It Works
 
-The app fetches:
-- **Taxonomy (Concept Schemes & Concepts)** via the Content Delivery API (CDA)
-- **Entries** via the Content Management API (CMA) with metadata
+The graph fetches:
 
-It then builds a force-directed graph using `react-force-graph-2d` where:
-- **Schemes** are large hub nodes (colored)
-- **Concepts** orbit their schemes (colored by scheme)
-- **Entries** are small gray nodes connected to their tagged concepts
-- **Links** show scheme→concept (membership), concept→concept (hierarchy), and concept→entry (tagging) relationships
+- **Concept schemes** — via CMA (organization-scoped, available automatically)
+- **Concepts** — via CMA (organization-scoped)
+- **Tagged entries** — via CDA (space-scoped, requires the CDA token)
 
-### Space-Scoped Filtering
+Node types and their appearance:
 
-When enabled, the filter shows only:
-- Concepts that have tagged entries in the current space
-- Schemes that contain those concepts
-- All entries (since they're already space-scoped)
+| Node type | Visual | Size |
+|-----------|--------|------|
+| Concept Scheme | Filled circle + label | Large |
+| Concept | Filled circle (scheme color) | Medium |
+| Entry | Gray circle | Small |
 
-This is useful for organizations with multiple spaces to focus on relevant taxonomy.
+Link types:
+
+| Link | Meaning |
+|------|---------|
+| Scheme → Concept | Membership |
+| Concept → Concept | Broader/narrower hierarchy |
+| Concept → Entry | Entry is tagged with this concept |
 
 ## Tech Stack
 
-- React 18
-- TypeScript
+- React 18 + TypeScript
 - Vite (build tool)
-- react-force-graph-2d (graph visualization)
 - Forma 36 (Contentful's design system)
-- Contentful App SDK
-- Contentful JS SDK (CDA/CMA)
+- `react-force-graph-2d` (graph visualization)
+- Contentful App SDK + CMA client
+- Contentful JS SDK (CDA)
 
 ## License
 
 MIT
-
-## Support
-
-For issues or questions, please open an issue on [GitHub](https://github.com/milescontentful/taxonomy-viewer/issues).

@@ -1,17 +1,24 @@
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
 import Page from './Page';
-import { render } from '@testing-library/react';
-import { mockCma, mockSdk } from '../../test/mocks';
-import { vi } from 'vitest';
 
 vi.mock('@contentful/react-apps-toolkit', () => ({
-  useSDK: () => mockSdk,
-  useCMA: () => mockCma,
+  useSDK: () => ({
+    ids: { space: 'test-space', environment: 'master', app: 'test-app' },
+    app: {
+      getParameters: vi.fn().mockResolvedValue({ deliveryToken: '' }),
+    },
+    cma: {},
+  }),
 }));
 
-describe('Page component', () => {
-  it('Component text exists', () => {
-    const { getByText } = render(<Page />);
+vi.mock('react-force-graph-2d', () => ({
+  default: () => null,
+}));
 
-    expect(getByText('Hello Page Component (AppId: test-app)')).toBeInTheDocument();
+describe('Page', () => {
+  it('renders a loading spinner initially', () => {
+    render(<Page />);
+    expect(screen.getByText(/Loading taxonomy graph/i)).toBeTruthy();
   });
 });

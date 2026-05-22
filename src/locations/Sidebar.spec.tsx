@@ -1,17 +1,20 @@
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
 import Sidebar from './Sidebar';
-import { render } from '@testing-library/react';
-import { mockCma, mockSdk } from '../../test/mocks';
-import { vi } from 'vitest';
 
 vi.mock('@contentful/react-apps-toolkit', () => ({
-  useSDK: () => mockSdk,
-  useCMA: () => mockCma,
+  useSDK: () => ({
+    entry: { metadata: { concepts: [] } },
+    cma: {
+      concept: { getMany: vi.fn().mockResolvedValue({ items: [] }) },
+      conceptScheme: { getMany: vi.fn().mockResolvedValue({ items: [] }) },
+    },
+    window: { startAutoResizer: vi.fn(), stopAutoResizer: vi.fn() },
+  }),
 }));
 
-describe('Sidebar component', () => {
-  it('Component text exists', () => {
-    const { getByText } = render(<Sidebar />);
-
-    expect(getByText('Hello Sidebar Component (AppId: test-app)')).toBeInTheDocument();
+describe('Sidebar', () => {
+  it('renders without crashing', () => {
+    render(<Sidebar />);
   });
 });

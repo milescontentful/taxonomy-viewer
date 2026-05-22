@@ -1,17 +1,14 @@
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
 import EntryEditor from './EntryEditor';
-import { render } from '@testing-library/react';
-import { mockCma, mockSdk } from '../../test/mocks';
-import { vi } from 'vitest';
 
 vi.mock('@contentful/react-apps-toolkit', () => ({
-  useSDK: () => mockSdk,
-  useCMA: () => mockCma,
+  useSDK: () => ({}),
 }));
 
-describe('Entry component', () => {
-  it('Component text exists', () => {
-    const { getByText } = render(<EntryEditor />);
-
-    expect(getByText('Hello Entry Editor Component (AppId: test-app)')).toBeInTheDocument();
+describe('EntryEditor', () => {
+  it('renders without crashing', () => {
+    render(<EntryEditor />);
+    expect(screen.getByText(/not used/i)).toBeTruthy();
   });
 });
